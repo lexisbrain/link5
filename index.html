@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <title>Link 5 — Lexis Brain</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Link 5 home">
+        <span class="brand-mark">5</span>
+        <span><strong>LINK 5</strong><small>DEVELOPED BY LEXIS BRAIN</small></span>
+      </a>
+      <select id="theme" aria-label="App theme"><option value="night">🌙 Night</option><option value="light">☀️ Light</option><option value="royal">💜 Royal</option><option value="sunset">🌅 Sunset</option></select><button class="icon-btn" id="settingsTop" aria-label="Open settings" title="Settings">⚙</button>
+    </header>
+
+    <main>
+      <section id="menuScreen" class="screen active">
+        <div class="hero">
+          <div class="eyebrow">THINK • PLAN • CONNECT</div>
+          <h1>Five in a row.<br><span>One brilliant move.</span></h1>
+          <p>Place your marbles, block your opponent and be the first to link five in a straight line.</p>
+          <div class="hero-pills"><span>● 2 PLAYERS</span><span>● VS COMPUTER</span><span>● 9 × 9 BOARD</span></div>
+        </div>
+        <div class="menu-grid">
+          <button class="mode-card primary-card" id="vsComputer"><span class="mode-icon">♟</span><span><b>Play vs Computer</b><small>Challenge the AI opponent</small></span><span class="arrow">→</span></button>
+          <button class="mode-card" id="localPlay"><span class="mode-icon">♟♟</span><span><b>Two Players</b><small>Take turns on this device</small></span><span class="arrow">→</span></button>
+          <button class="mode-card" id="lanPlay"><span class="mode-icon">⌁</span><span><b>Connect over LAN</b><small>Play with someone on another device</small></span><span class="arrow">→</span></button>
+          <button class="mode-card" id="bluetoothPlay"><span class="mode-icon">ᛒ</span><span><b>Bluetooth</b><small>Play nearby without data</small></span><span class="arrow">→</span></button>
+        </div>
+        <button class="primary-btn" id="installBtn" hidden>⬇ Install app</button>
+        <button class="text-btn" id="settingsMenu">⚙ Game settings</button>
+      </section>
+
+      <section id="gameScreen" class="screen">
+        <div class="game-heading">
+          <button class="back-btn" id="backMenu">← Menu</button>
+          <div><div class="eyebrow">LINK 5 MATCH</div><h2 id="matchTitle">Your match</h2></div>
+          <button class="icon-btn" id="settingsGame" aria-label="Settings">⚙</button>
+        </div>
+        <div class="layout"><div class="main-col">
+        <div class="score-row">
+          <div class="player-panel active-player" id="p1Panel"><span class="player-dot" id="p1Dot"></span><div><small id="p1Label">PLAYER 1</small><b id="p1Name">Player 1</b></div><strong class="timer" id="p1Timer">05:00</strong></div>
+          <div class="versus">VS</div>
+          <div class="player-panel" id="p2Panel"><span class="player-dot" id="p2Dot"></span><div><small id="p2Label">PLAYER 2</small><b id="p2Name">Computer</b></div><strong class="timer" id="p2Timer">05:00</strong></div>
+        </div>
+        <div id="scoreboard" aria-live="polite"></div>
+        <button class="primary-btn" id="startBtn">▶ Start game</button>
+        <div class="status-bar"><span class="turn-indicator" id="turnIndicator"></span><span id="statusText">Player 1's turn</span><button id="restartBtn" class="small-btn">Restart</button></div>
+        <div class="board-wrap"><div id="board" class="board" role="grid" aria-label="Link 5 game board"></div></div>
+        </div>
+        <aside class="social" data-tab="chat"><div class="tabs"><button data-t="chat" class="small-btn">💬 Chat</button><button data-t="music" class="small-btn">🎵 Music</button></div>
+          <div class="box music"><b>🎵 Song mode</b><label id="songPick">Host: add songs<input type="file" id="songs" accept="audio/*" multiple></label><div id="playlist"></div><audio id="audio" controls></audio><button class="small-btn" id="mute">🔊 Mute</button></div>
+          <div class="box chat"><b>💬 Chat</b><div id="log"></div><div id="emojis"></div><div class="row"><input id="msg" maxlength="160" placeholder="Say something nice…"><button class="small-btn" id="send">Send</button></div></div>
+        </aside></div>
+        <div class="game-footer"><span>HOW TO WIN</span><p>Connect <b>5 marbles</b> horizontally, vertically or diagonally.</p></div>
+      </section>
+    </main>
+    <footer>© <span id="year"></span> LEXIS BRAIN <span>•</span> LINK 5</footer>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <section class="modal">
+      <div class="modal-head"><div><div class="eyebrow">PERSONALISE YOUR MATCH</div><h2>Game settings</h2></div><button class="close-btn" data-close="settingsModal">×</button></div>
+      <div class="settings-grid">
+        <label>Player 1 name<input id="name1" maxlength="16" value="Player 1"></label>
+        <label>Player 2 name<input id="name2" maxlength="16" value="Player 2"></label>
+        <label>Player 1 marble<select id="color1"><option value="#f4b942">Amber</option><option value="#4d9de0">Blue</option><option value="#e76f91">Rose</option><option value="#7bc8a4">Mint</option><option value="#b28dff">Violet</option></select></label>
+        <label>Player 2 marble<select id="color2"><option value="#4d9de0">Blue</option><option value="#f4b942">Amber</option><option value="#e76f91">Rose</option><option value="#7bc8a4">Mint</option><option value="#b28dff">Violet</option></select></label>
+        <label>Computer difficulty<select id="difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label>
+        <label>Timer<select id="timerSetting"><option value="0">No timer</option><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="120">120 seconds</option><option value="180">180 seconds</option><option value="300" selected>300 seconds</option><option value="600">600 seconds</option><option value="900">900 seconds</option></select></label>
+        <label>Timer counts<select id="timerMode"><option value="game">Whole match, per player</option><option value="move">Each move</option></select></label>
+        <label>Board style<select id="boardSetting"><option value="wood">Classic wood</option><option value="walnut">Dark walnut</option><option value="green">Forest green</option><option value="ocean">Ocean blue</option><option value="slate">Midnight slate</option><option value="marble">White marble</option></select></label>
+        <label>Move sound<select id="soundSetting"><option value="on">On</option><option value="off">Off</option></select></label>
+      </div>
+      <p class="hint">Settings apply to your next match. For 5–30 seconds, choose Each move.</p>
+      <div class="modal-actions"><button class="secondary-btn" data-close="settingsModal">Cancel</button><button class="primary-btn" id="saveSettings">Save settings</button></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="lanModal">
+    <section class="modal wide-modal">
+      <div class="modal-head"><div><div class="eyebrow">DEVICE TO DEVICE</div><h2>Connect over LAN</h2></div><button class="close-btn" data-close="lanModal">×</button></div>
+      <p class="hint">Host creates a room and shares the 6-character code. Guest types it and joins. Both need internet to connect.</p>
+      <div class="lan-actions"><button class="primary-btn" id="createRoom">Create room (Host)</button></div>
+      <div id="roomCode"></div>
+      <label class="code-label">Room code<input id="joinCode" maxlength="6" autocomplete="off" placeholder="ABC123"></label>
+      <div class="modal-actions"><button class="secondary-btn" id="joinRoom">Join room</button></div>
+      <p class="hint" id="lanStatus"></p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="infoModal">
+    <section class="modal">
+      <div class="modal-head"><div><div class="eyebrow">NO DATA NEEDED</div><h2>Bluetooth play</h2></div><button class="close-btn" data-close="infoModal">×</button></div>
+      <p class="hint">First pair the two phones in your phone's Bluetooth settings. Then one taps Host, and the other taps Join and picks the host's phone.</p>
+      <div class="modal-actions"><button class="primary-btn" id="btHost">Host</button><button class="secondary-btn" id="btJoin">Join</button></div>
+      <div id="btList"></div><p class="hint" id="btStatus"></p>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="resultModal">
+    <section class="modal result-modal">
+      <div class="win-badge">✦</div><div class="eyebrow">MATCH COMPLETE</div><h2 id="resultTitle">Player wins!</h2><p id="resultMessage">Five marbles connected.</p>
+      <div class="modal-actions"><button class="secondary-btn" id="resultMenu">Main menu</button><button class="primary-btn" id="playAgain">Play again</button></div>
+    </section>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="app.js"></script>
+  <script src="online.js"></script>
+</body>
+</html>
