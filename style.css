@@ -57,3 +57,13 @@
 #resultModal .win-badge{display:none}#resultModal h2{color:var(--gold);margin:4px 0;font-size:28px;overflow-wrap:anywhere}
 #resultModal p{margin-bottom:8px}#resultModal .modal-actions{justify-content:center;margin-top:0}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.board{grid-template-columns:repeat(var(--n,10),minmax(0,1fr));grid-template-rows:repeat(var(--n,10),minmax(0,1fr));gap:0}
+.cell{min-width:0;min-height:0;padding:0}
+.board-wrap{width:min(100%,720px)}
+#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 35%,#263a55,#101827 65%);color:#fff;transition:opacity .6s}
+#splash.done{opacity:0;pointer-events:none}
+#splash svg{width:120px;height:120px;filter:drop-shadow(0 12px 24px #0008)}
+#splash h1{margin:0;font:700 40px 'Space Grotesk',sans-serif;letter-spacing:8px}
+#splash .bar{width:min(70vw,320px);height:8px;border-radius:9px;background:#ffffff22;overflow:hidden}
+#splash i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f4b942,#ffd76a);box-shadow:0 0 12px #ffd76a}
+#splash p{margin-top:24px;opacity:.7;letter-spacing:2px;font-size:13px}

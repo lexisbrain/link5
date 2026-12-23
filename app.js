@@ -1,4 +1,4 @@
-const SIZE=9, WIN=5;
+let SIZE=10;const WIN=5;
 const $=id=>document.getElementById(id);
 const screens={menu:$('menuScreen'),game:$('gameScreen')};
 let settings={name1:'Player 1',name2:'Player 2',color1:'#f4b942',color2:'#4d9de0',difficulty:'medium',timer:300};

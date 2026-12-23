@@ -2,18 +2,18 @@
 let conn=null,perMove=false,tracks=[];
 const online=()=>conn&&conn.open, send=d=>{if(online())conn.send(d)};
 const baseStart=startGame,baseMove=makeMove,baseDraw=drawBoard;
-startGame=m=>{if(m==='lan'&&!host){if(gameOver){send({type:'rematch'});say('🔁','Rematch requested')}return}if(m!==mode||(m==='lan'&&!screens.game.classList.contains('active'))){score=[0,0,0];starter=1}else if(gameOver)starter=3-starter;perMove=$('timerMode').value==='move';closeModal('resultModal');baseStart(m);started=false;stopClock();turn=starter;renderPlayers();updateStatus();showStart();sendState()};
+startGame=m=>{if(m==='lan'&&!host){if(gameOver){send({type:'rematch'});say('🔁','Rematch requested')}return}if(m!==mode||(m==='lan'&&!screens.game.classList.contains('active'))){score=[0,0,0];starter=1}else if(gameOver)starter=3-starter;perMove=$('timerMode').value==='move';closeModal('resultModal');SIZE=+$('sizeSetting').value;fitBoard();baseStart(m);started=false;stopClock();turn=starter;renderPlayers();updateStatus();showStart();sendState()};
 makeMove=(r,c,p)=>{if(board[r][c]||gameOver)return;baseMove(r,c,p);if(perMove&&!gameOver){remaining=[settings.timer,settings.timer];updateTimers();startClock();sendState()}};
 drawBoard=()=>{baseDraw();if(lastMove)$('board').children[lastMove[0]*SIZE+lastMove[1]]?.classList.add('last')};
 play=(r,c)=>{if(!started||gameOver||board[r][c])return;if(mode==='lan'){if(turn!==(host?1:2)||!online())return;if(!host)return send({type:'move',r,c})}else if(mode==='ai'&&turn===2)return;makeMove(r,c,turn);if(!gameOver&&mode==='ai'&&turn===2)setTimeout(aiMove,350)};
 startClock=()=>{stopClock();if(!settings.timer)return;clock=setInterval(()=>{if(gameOver)return;remaining[turn-1]=Math.max(0,remaining[turn-1]-1);updateTimers();if(!remaining[turn-1]&&(mode!=='lan'||host))finish(3-turn,'Time has run out.')},1000)};
-sendState=()=>{if(host&&mode==='lan')send({type:'state',board,turn,gameOver,remaining,lastMove,settings,perMove,score,started,winner:gameOver?winnerState:null})};
+sendState=()=>{if(host&&mode==='lan')send({type:'state',board,turn,gameOver,remaining,lastMove,settings,perMove,score,started,note:$('resultMessage').textContent,winner:gameOver?winnerState:null})};
 
 // 6-character room codes (PeerJS handles the handshake)
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',ID='link5lexis-';
 const status=t=>$('lanStatus').textContent=t;
 function leave(){conn=null;peer?.destroy();peer=null;$('roomCode').textContent=''}
-function wire(c){conn=c;c.on('open',()=>{closeModal('lanModal');if(host){startGame('lan');if(tracks[current])share()}});c.on('data',receive);c.on('close',()=>{say('⚠️','Other player disconnected');stopClock()})}
+function wire(c){conn=c;c.on('open',()=>{closeModal('lanModal');if(host){startGame('lan');if(tracks[current])share()}});c.on('data',d=>receive(d));c.on('close',()=>{say('⚠️','Other player disconnected');stopClock()})}
 $('createRoom').onclick=()=>{leave();host=true;const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>ABC[n%32]).join('');status('Creating room…');peer=new Peer(ID+code);peer.on('open',()=>{$('roomCode').textContent=code;status('Share this code and wait for your friend.')});peer.on('connection',c=>{if(online())return c.close();wire(c)});peer.on('error',e=>status('Connection problem: '+e.type+'. Try again.'))};
 $('joinRoom').onclick=()=>{const code=$('joinCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code))return status('Enter the 6-character code.');leave();host=false;status('Joining…');peer=new Peer();peer.on('open',()=>wire(peer.connect(ID+code,{reliable:true})));peer.on('error',e=>status('Could not join: '+e.type))};
 ['backMenu','resultMenu'].forEach(i=>$(i).addEventListener('click',()=>{if(mode==='lan')leave();$('audio').pause()}));
@@ -27,12 +27,13 @@ function receive(d){
   if(host)return;
   if(d.type==='state'){
     const first=mode!=='lan'||!screens.game.classList.contains('active'),ended=gameOver;
-    ({board,turn,gameOver,remaining,lastMove,settings,perMove,score,started}=d);mode='lan';
+    ({board,turn,gameOver,remaining,lastMove,settings,perMove,score,started}=d);if(board.length!==SIZE||$('board').querySelectorAll('.cell').length!==board.length**2){SIZE=board.length;fitBoard();if(!first)buildBoard()}mode='lan';
     if(first){buildBoard();showScreen('game');$('matchTitle').textContent='Online match'}
     drawBoard();renderPlayers();showScore();updateStatus();gameOver||!started?stopClock():startClock();showStart();
     if(!gameOver)closeModal('resultModal');
     else if(!ended){$('resultTitle').textContent=d.winner?`${d.winner===1?settings.name1:settings.name2} wins!`:'It’s a draw!';openModal('resultModal')}
   }
+  if(d.type==='state'&&d.gameOver)$('resultMessage').textContent=d.note;
   if(d.type==='song'){load(new Blob([d.data],{type:d.mime}),d.name);if(d.playing)start()}
   if(d.type==='play')start();
   if(d.type==='pause')$('audio').pause();
@@ -103,7 +104,7 @@ drawBoard=()=>{drawWin();const el=$('board');el.querySelector('.winline')?.remov
   if(!line)return;
   line.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(([a,b],i)=>{const cell=el.children[a*SIZE+b];cell.classList.add('winning');cell.style.setProperty('--i',i)});
   const [y1,x1]=line[0],[y2,x2]=line[line.length-1];
-  el.insertAdjacentHTML('beforeend',`<svg class="winline" viewBox="0 0 9 9" aria-hidden="true"><line x1="${x1+.5}" y1="${y1+.5}" x2="${x2+.5}" y2="${y2+.5}" pathLength="1"/></svg>`)};
+  el.insertAdjacentHTML('beforeend',`<svg class="winline" viewBox="0 0 ${SIZE} ${SIZE}" aria-hidden="true"><line x1="${x1+.5}" y1="${y1+.5}" x2="${x2+.5}" y2="${y2+.5}" pathLength="1"/></svg>`)};
 
 // Bluetooth play (Android app only, works without data)
 const btStatus=t=>$('btStatus').textContent=t;
@@ -125,3 +126,33 @@ if('serviceWorker' in navigator&&!window.AndroidBT)navigator.serviceWorker.regis
 let installEvent=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('installBtn').hidden=false});
 $('installBtn').onclick=async()=>{await installEvent?.prompt();installEvent=null;$('installBtn').hidden=true};
+
+// Board size (applies when the next game starts)
+function fitBoard(){document.documentElement.style.setProperty('--n',SIZE)}
+$('saveSettings').addEventListener('click',()=>{if(+$('sizeSetting').value!==SIZE&&$('gameScreen').classList.contains('active'))say('📐','New board size starts with the next game')});
+
+// Request reset / request draw: the other player accepts or declines
+let pending=null,asked=null;
+const inPlay=()=>started&&!gameOver;
+$('restartBtn').insertAdjacentHTML('afterend',`<button id="drawBtn" class="${$('restartBtn').className}">🤝 Request draw</button>`);
+document.body.insertAdjacentHTML('beforeend','<div class="modal-backdrop" id="askModal"><section class="modal"><h2 id="askTitle"></h2><p id="askText"></p><div class="modal-actions"><button class="primary-btn" id="yes">Accept</button><button class="secondary-btn" id="no">Decline</button></div></section></div>');
+function syncButtons(){const on=inPlay();$('restartBtn').textContent=on&&mode!=='ai'?'↻ Request reset':'↻ Restart';$('drawBtn').hidden=!on||mode==='ai';if(!on){pending=asked=null;closeModal('askModal')}}
+const apply=what=>{pending=asked=null;if(what==='reset')startGame(mode);else finish(0,'Both players agreed to a draw.')};
+function prompt2(what,who){asked=what;$('askTitle').textContent=what==='reset'?'Reset the match?':'Agree to a draw?';$('askText').textContent=who;openModal('askModal')}
+function request(what){
+  if(!inPlay()||mode==='ai'){if(what==='reset')startGame(mode);return}
+  if(mode==='lan'){if(!online())return say('⚠️','Not connected');pending=what;send({type:'ask',what});say('✋',(what==='reset'?'Reset':'Draw')+' request sent')}
+  else prompt2(what,`${turn===1?settings.name1:settings.name2} is asking. ${turn===1?settings.name2:settings.name1}, do you accept?`)}
+$('restartBtn').onclick=()=>request('reset');
+$('drawBtn').onclick=()=>request('draw');
+function answer(ok){const what=asked;asked=null;closeModal('askModal');if(!what||!inPlay())return;if(mode==='lan')send({type:'answer',what,ok});if(ok&&(mode!=='lan'||host))apply(what)}
+$('yes').onclick=()=>answer(true);
+$('no').onclick=()=>answer(false);
+const baseReceive=receive;
+receive=d=>{
+  if(d.type==='ask'){if(inPlay()&&['reset','draw'].includes(d.what))prompt2(d.what,'The other player is asking. Do you accept?');return}
+  if(d.type==='answer'){if(pending!==d.what||!inPlay())return;pending=null;say('✋',d.ok?'Request accepted':'Request declined');if(d.ok&&host)apply(d.what);return}
+  baseReceive(d)};
+const baseShow=showStart,drawAsk=drawBoard;
+showStart=()=>{baseShow();syncButtons()};
+drawBoard=()=>{drawAsk();if(gameOver)syncButtons()};
